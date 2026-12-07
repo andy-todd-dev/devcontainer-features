@@ -39,6 +39,8 @@ Packages go into Dart's pub cache, `$PUB_CACHE`, or `~/.pub-cache` for the remot
 | Set in `devcontainer.json` (`containerEnv` or `remoteEnv`) | When the container is created (`postCreateCommand`) | `$PUB_CACHE` |
 | Not set | When the container is created (`postCreateCommand`) | `~/.pub-cache` |
 
+When packages are activated while the image builds, the cache belongs to a `pub-cache` group that the remote user is added to, so they can still add or upgrade packages after the dev container CLI changes their UID to match the host user's (as it does on Linux).
+
 To bake packages into a prebuilt image, set `PUB_CACHE` in the image, e.g. `ENV PUB_CACHE=/usr/local/share/pub-cache` in a Dockerfile. Otherwise each new container activates them when it's created, which needs network access.
 
 A Dart SDK must be on `PATH` (and installed before this feature, if it comes from another feature) whenever packages are listed.

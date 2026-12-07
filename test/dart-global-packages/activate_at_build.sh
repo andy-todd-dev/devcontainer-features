@@ -10,7 +10,8 @@ source dev-container-features-test-lib
 check "PUB_CACHE set by image" test "${PUB_CACHE}" = /usr/local/share/pub-cache
 check "activated into PUB_CACHE" test -f /usr/local/share/pub-cache/.dart-global-packages
 check "nothing in ~/.pub-cache" test ! -e "${HOME}/.pub-cache"
-check "cache owned by remote user" test "$(stat -c %U /usr/local/share/pub-cache)" = "$(id -un)"
+check "remote user in pub-cache group" bash -c 'id -nG | tr " " "\\n" | grep -qx pub-cache'
+check "cache writable by remote user" test -w /usr/local/share/pub-cache/global_packages
 check "pinned version" bash -lc 'dart pub global list | grep -qx "markdown 7.3.0"'
 check "markdown on PATH" bash -lc 'which markdown | grep -q "^/usr/local/share/pub-cache/bin/"'
 check "coverage executables on PATH" bash -lc 'which format_coverage collect_coverage'

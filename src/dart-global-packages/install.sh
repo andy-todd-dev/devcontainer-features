@@ -5,6 +5,7 @@ set -e
 PACKAGES=${PACKAGES:-""}
 REMOTE_USER=${_REMOTE_USER:-"root"}
 SHARE_DIR="/usr/local/share/dart-global-packages"
+PUB_CACHE_GROUP="pub-cache"
 FEATURE_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -62,8 +63,23 @@ mkdir -p "${PUB_CACHE}"
 if [ "${REMOTE_USER}" = "root" ]; then
     "${SHARE_DIR}/activate.sh"
 else
-    chown -R "${REMOTE_USER}:" "${PUB_CACHE}"
-    su "${REMOTE_USER}" -s /bin/sh -c "PUB_CACHE='${PUB_CACHE}' PATH='${PATH}' '${SHARE_DIR}/activate.sh'"
+    # Ownership alone isn't enough: on Linux hosts the dev container CLI changes the remote user's
+    # UID to match the host user's after this runs, and only re-owns their home folder. Group
+    # membership survives that, so the cache is shared through a group, as the official features do.
+    if ! getent group "${PUB_CACHE_GROUP}" > /dev/null; then
+        groupadd -r "${PUB_CACHE_GROUP}"
+    fi
+    usermod -a -G "${PUB_CACHE_GROUP}" "${REMOTE_USER}"
+    share_with_group() {
+        chown -R "${REMOTE_USER}:${PUB_CACHE_GROUP}" "${PUB_CACHE}"
+        chmod -R g+rwX "${PUB_CACHE}"
+        find "${PUB_CACHE}" -type d -exec chmod g+s {} +
+    }
+    # Before activating, so new files inherit the group (setgid) and stay group-writable (umask)...
+    share_with_group
+    su "${REMOTE_USER}" -s /bin/sh -c "umask 0002; PUB_CACHE='${PUB_CACHE}' PATH='${PATH}' '${SHARE_DIR}/activate.sh'"
+    # ...and after, for anything dart created with its own permissions.
+    share_with_group
 fi
 
 echo "Done!"
