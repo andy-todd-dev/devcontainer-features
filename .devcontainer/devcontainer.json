@@ -18,12 +18,24 @@
         }
     },
     "features": {
-        "ghcr.io/devcontainers/features/node:2": {
+        "ghcr.io/devcontainers/features/node:2.1.2": {
             "version": "26"
         },
-        "ghcr.io/devcontainers/features/docker-in-docker:4.0.0": {
+        "ghcr.io/devcontainers/features/docker-in-docker:4.1.3": {
             "moby": false
-        }
+        },
+        "ghcr.io/devcontainers/features/github-cli:1": {}
     },
-    "updateContentCommand": "npm install -g @devcontainers/cli"
+    // Persist GitHub CLI and Claude Code auth/config across rebuilds in named volumes.
+    "mounts": [
+        "source=devcontainer-features-claude-${devcontainerId},target=/home/vscode/.claude,type=volume",
+        "source=devcontainer-features-gh-${devcontainerId},target=/home/vscode/.config/gh,type=volume"
+    ],
+    "containerEnv": {
+        // Keeps .claude.json inside the persisted directory instead of loose in $HOME.
+        "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+    },
+    "updateContentCommand": "npm install -g @devcontainers/cli",
+    // Named volumes are created root-owned; hand them to the container user.
+    "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude /home/vscode/.config/gh"
 }

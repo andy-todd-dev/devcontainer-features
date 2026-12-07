@@ -1,0 +1,30 @@
+{
+  "name": "<<Display Name>>",
+  "id": "<<id>>",
+  "version": "1.0.0",
+  "documentationURL": "https://github.com/andy-todd-dev/devcontainer-features/tree/main/src/<<id>>",
+  "description": "Installs <<Tool>>.",
+  "options": {
+    "version": {
+      "type": "string",
+      "proposals": [
+        "latest"
+      ],
+      "default": "latest",
+      "description": "Select or enter a <<Tool>> version, e.g. <<x.y.z>>."
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "<<Publisher.extension-id>>"
+      ],
+      "settings": {
+        "<<extension.sdkPath>>": "/usr/local/<<install-dir>>"
+      }
+    }
+  },
+  "containerEnv": {
+    "PATH": "/usr/local/<<install-dir>>/bin:${PATH}"
+  }
+}
