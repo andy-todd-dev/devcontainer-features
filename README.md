@@ -19,3 +19,7 @@ Installs a Flutter release (and its bundled Dart SDK) into the container, with D
 ### [`google-cloud-cli`](src/google-cloud-cli/README.md)
 
 Installs the Google Cloud CLI (`gcloud`, `gsutil` and `bq`) from Google's apt repository, with a configurable version.
+
+### [`swift`](src/swift/README.md)
+
+Installs a signature-verified swift.org Swift toolchain with a configurable version, with the Swift VS Code extension pre-configured.

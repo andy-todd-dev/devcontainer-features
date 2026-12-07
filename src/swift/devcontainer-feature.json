@@ -1,0 +1,33 @@
+{
+  "name": "Swift",
+  "id": "swift",
+  "version": "1.0.0",
+  "documentationURL": "https://github.com/andy-todd-dev/devcontainer-features/tree/main/src/swift",
+  "description": "Installs a swift.org Swift toolchain, verified against swift.org's signing keys, plus its runtime dependencies.",
+  "options": {
+    "version": {
+      "type": "string",
+      "proposals": [
+        "latest"
+      ],
+      "default": "latest",
+      "description": "Select or enter a Swift release version, e.g. 6.4.3."
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "swiftlang.swift-vscode"
+      ],
+      "settings": {
+        "swift.path": "/usr/local/swift/usr/bin"
+      }
+    }
+  },
+  "containerEnv": {
+    "PATH": "${PATH}:/usr/local/swift/usr/bin"
+  },
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}
