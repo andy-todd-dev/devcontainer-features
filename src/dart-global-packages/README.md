@@ -31,17 +31,20 @@ very_good_cli 0.24.0
 
 ## Where packages are installed, and when
 
-Packages go into Dart's pub cache, `$PUB_CACHE`, or `~/.pub-cache` for the remote user when `PUB_CACHE` isn't set. When they're activated depends on where `PUB_CACHE` is set:
+Packages go into Dart's pub cache: `$PUB_CACHE`, or the remote user's `~/.pub-cache` when `PUB_CACHE` isn't set. They're activated twice, and the second time only does anything if the first missed:
 
-| `PUB_CACHE` | Packages are activated | Into |
+1. **While the image builds**, as the remote user (`remoteUser` in `devcontainer.json`, or the image's default user), into the cache the image's environment points to. The image then carries the packages, so creating a container is quick and needs no network.
+2. **When the container is created** (`postCreateCommand`), with the container's final environment. If the packages are already in that cache, nothing happens. Otherwise they're activated there.
+
+| `PUB_CACHE` | While the image builds | When the container is created |
 |---|---|---|
-| Set in the image (base image, Dockerfile, or an earlier feature) | While the image builds, as the remote user | `$PUB_CACHE` |
-| Set in `devcontainer.json` (`containerEnv` or `remoteEnv`) | When the container is created (`postCreateCommand`) | `$PUB_CACHE` |
-| Not set | When the container is created (`postCreateCommand`) | `~/.pub-cache` |
+| Not set | Activated into `~/.pub-cache` | Already there: nothing to do |
+| Set in the image (base image, Dockerfile, or an earlier feature) | Activated into `$PUB_CACHE` | Already there: nothing to do |
+| Set in `devcontainer.json` (`containerEnv` or `remoteEnv`) | Activated into `~/.pub-cache`: features can't see `devcontainer.json`'s environment | Activated into `$PUB_CACHE` |
 
-When packages are activated while the image builds, the cache belongs to a `pub-cache` group that the remote user is added to, so they can still add or upgrade packages after the dev container CLI changes their UID to match the host user's (as it does on Linux).
+The second step also covers a volume mounted over the cache that hides what the image put there.
 
-To bake packages into a prebuilt image, set `PUB_CACHE` in the image, e.g. `ENV PUB_CACHE=/usr/local/share/pub-cache` in a Dockerfile. Otherwise each new container activates them when it's created, which needs network access.
+When `PUB_CACHE` is set in the image, the cache belongs to a `pub-cache` group that the remote user is added to, so they can still add or upgrade packages after the dev container CLI changes their UID to match the host user's (as it does on Linux). `~/.pub-cache` needs no group: the CLI re-owns the home folder.
 
 A Dart SDK must be on `PATH` (and installed before this feature, if it comes from another feature) whenever packages are listed.
 

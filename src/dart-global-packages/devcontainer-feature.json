@@ -1,7 +1,7 @@
 {
   "name": "Dart global packages",
   "id": "dart-global-packages",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "documentationURL": "https://github.com/andy-todd-dev/devcontainer-features/tree/main/src/dart-global-packages",
   "description": "Activates Dart packages globally with `dart pub global activate` and puts their executables on PATH. Works with any Dart SDK on PATH, such as the dart or flutter features.",
   "options": {

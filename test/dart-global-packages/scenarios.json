@@ -1,5 +1,5 @@
 {
-  "activate_on_create": {
+  "default_pub_cache": {
     "image": "mcr.microsoft.com/devcontainers/base:debian",
     "features": {
       "dart": {},
@@ -8,7 +8,7 @@
       }
     }
   },
-  "activate_at_build": {
+  "pub_cache_in_image": {
     "build": {
       "dockerfile": "Dockerfile"
     },
@@ -24,6 +24,15 @@
     "containerEnv": {
       "PUB_CACHE": "/home/vscode/custom-pub-cache"
     },
+    "features": {
+      "dart": {},
+      "dart-global-packages": {
+        "packages": "markdown:7.3.0"
+      }
+    }
+  },
+  "root_user": {
+    "image": "debian:latest",
     "features": {
       "dart": {},
       "dart-global-packages": {

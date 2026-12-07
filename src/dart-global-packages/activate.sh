@@ -1,7 +1,7 @@
 #!/bin/sh
 # Activates the feature's packages into ${PUB_CACHE:-$HOME/.pub-cache}, as the current user.
-# install.sh runs it at build time when PUB_CACHE is set in the image; otherwise it runs as the
-# feature's postCreateCommand, when the remote user's home and runtime environment are available.
+# install.sh runs it while the image builds, and the feature's postCreateCommand runs it again with
+# the container's final environment, which only activates what isn't already in that cache.
 set -e
 
 SHARE_DIR="/usr/local/share/dart-global-packages"

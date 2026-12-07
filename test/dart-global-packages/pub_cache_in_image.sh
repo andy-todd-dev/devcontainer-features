@@ -7,8 +7,13 @@ set -e
 
 source dev-container-features-test-lib
 
+# Activated while the image built: the marker is older than the container's first process.
+container_start() { echo $(( $(awk '/^btime/ { print $2 }' /proc/stat) + $(awk '{ print $22 }' /proc/1/stat) / $(getconf CLK_TCK) )); }
+built_into_image() { [ "$(stat -c %Y "$1")" -lt "$(container_start)" ]; }
+
 check "PUB_CACHE set by image" test "${PUB_CACHE}" = /usr/local/share/pub-cache
 check "activated into PUB_CACHE" test -f /usr/local/share/pub-cache/.dart-global-packages
+check "activated while the image built" built_into_image /usr/local/share/pub-cache/.dart-global-packages
 check "nothing in ~/.pub-cache" test ! -e "${HOME}/.pub-cache"
 check "remote user in pub-cache group" bash -c 'id -nG | tr " " "\\n" | grep -qx pub-cache'
 check "cache writable by remote user" test -w /usr/local/share/pub-cache/global_packages

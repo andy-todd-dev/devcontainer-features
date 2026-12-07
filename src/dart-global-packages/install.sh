@@ -50,36 +50,46 @@ if ! command -v dart > /dev/null 2>&1; then
     exit 1
 fi
 
-if [ -z "${PUB_CACHE}" ]; then
-    echo "(*) PUB_CACHE isn't set in the image; ${PACKAGES} will be activated into the remote user's pub cache when the container is created."
-    echo "Done!"
-    exit 0
-fi
-
-# PUB_CACHE is set in the image, so the packages can be baked in now. Activate them as the remote
-# user, so the cache and anything dart writes (e.g. into Flutter's bin/cache) belong to them.
-echo "(*) Activating ${PACKAGES} into ${PUB_CACHE} as ${REMOTE_USER}..."
-mkdir -p "${PUB_CACHE}"
-if [ "${REMOTE_USER}" = "root" ]; then
-    "${SHARE_DIR}/activate.sh"
-else
-    # Ownership alone isn't enough: on Linux hosts the dev container CLI changes the remote user's
-    # UID to match the host user's after this runs, and only re-owns their home folder. Group
-    # membership survives that, so the cache is shared through a group, as the official features do.
-    if ! getent group "${PUB_CACHE_GROUP}" > /dev/null; then
-        groupadd -r "${PUB_CACHE_GROUP}"
+# Activate now, as the remote user, so the image carries the packages. The postCreateCommand runs
+# activate.sh again with the container's final environment: it skips them if they're already in
+# that cache, and otherwise activates them there (PUB_CACHE set in devcontainer.json, which isn't
+# visible here, or a volume hiding the cache).
+if [ -n "${PUB_CACHE}" ]; then
+    echo "(*) Activating ${PACKAGES} into ${PUB_CACHE} as ${REMOTE_USER}..."
+    mkdir -p "${PUB_CACHE}"
+    if [ "${REMOTE_USER}" = "root" ]; then
+        "${SHARE_DIR}/activate.sh"
+    else
+        # Ownership alone isn't enough: on Linux hosts the dev container CLI changes the remote
+        # user's UID to match the host user's after this runs, and only re-owns their home folder.
+        # Group membership survives that, so the cache is shared through a group, as the official
+        # features do.
+        if ! getent group "${PUB_CACHE_GROUP}" > /dev/null; then
+            groupadd -r "${PUB_CACHE_GROUP}"
+        fi
+        usermod -a -G "${PUB_CACHE_GROUP}" "${REMOTE_USER}"
+        share_with_group() {
+            chown -R "${REMOTE_USER}:${PUB_CACHE_GROUP}" "${PUB_CACHE}"
+            chmod -R g+rwX "${PUB_CACHE}"
+            find "${PUB_CACHE}" -type d -exec chmod g+s {} +
+        }
+        # Before activating, so new files inherit the group (setgid) and stay group-writable
+        # (umask)...
+        share_with_group
+        su "${REMOTE_USER}" -s /bin/sh -c "umask 0002; PUB_CACHE='${PUB_CACHE}' PATH='${PATH}' '${SHARE_DIR}/activate.sh'"
+        # ...and after, for anything dart created with its own permissions.
+        share_with_group
     fi
-    usermod -a -G "${PUB_CACHE_GROUP}" "${REMOTE_USER}"
-    share_with_group() {
-        chown -R "${REMOTE_USER}:${PUB_CACHE_GROUP}" "${PUB_CACHE}"
-        chmod -R g+rwX "${PUB_CACHE}"
-        find "${PUB_CACHE}" -type d -exec chmod g+s {} +
-    }
-    # Before activating, so new files inherit the group (setgid) and stay group-writable (umask)...
-    share_with_group
-    su "${REMOTE_USER}" -s /bin/sh -c "umask 0002; PUB_CACHE='${PUB_CACHE}' PATH='${PATH}' '${SHARE_DIR}/activate.sh'"
-    # ...and after, for anything dart created with its own permissions.
-    share_with_group
+else
+    # Dart's default cache, ~/.pub-cache, in the remote user's home (not root's, unless the remote
+    # user is root). The CLI re-owns the home folder when it changes the UID, so no group is needed.
+    REMOTE_HOME=${_REMOTE_USER_HOME:-$(getent passwd "${REMOTE_USER}" | cut -d: -f6)}
+    echo "(*) Activating ${PACKAGES} into ${REMOTE_HOME}/.pub-cache as ${REMOTE_USER}..."
+    if [ "${REMOTE_USER}" = "root" ]; then
+        (unset PUB_CACHE; HOME="${REMOTE_HOME}" "${SHARE_DIR}/activate.sh")
+    else
+        su "${REMOTE_USER}" -s /bin/sh -c "unset PUB_CACHE; HOME='${REMOTE_HOME}' PATH='${PATH}' '${SHARE_DIR}/activate.sh'"
+    fi
 fi
 
 echo "Done!"
