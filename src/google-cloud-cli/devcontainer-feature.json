@@ -1,0 +1,20 @@
+{
+  "name": "Google Cloud CLI",
+  "id": "google-cloud-cli",
+  "version": "1.0.0",
+  "documentationURL": "https://github.com/andy-todd-dev/devcontainer-features/tree/main/src/google-cloud-cli",
+  "description": "Installs the Google Cloud CLI (gcloud, gsutil, bq) from Google's apt repository.",
+  "options": {
+    "version": {
+      "type": "string",
+      "proposals": [
+        "latest"
+      ],
+      "default": "latest",
+      "description": "Select or enter a Google Cloud CLI version, e.g. 594.0.1."
+    }
+  },
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}

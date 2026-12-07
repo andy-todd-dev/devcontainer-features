@@ -15,3 +15,7 @@ Installs the Android SDK with configurable platform versions, build tools, NDK, 
 ### [`flutter`](src/flutter/README.md)
 
 Installs a Flutter release (and its bundled Dart SDK) into the container, with Dart and Flutter VS Code extensions pre-configured.
+
+### [`google-cloud-cli`](src/google-cloud-cli/README.md)
+
+Installs the Google Cloud CLI (`gcloud`, `gsutil` and `bq`) from Google's apt repository, with a configurable version.
