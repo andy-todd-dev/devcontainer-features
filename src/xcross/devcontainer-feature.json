@@ -1,0 +1,53 @@
+{
+  "name": "xcross",
+  "id": "xcross",
+  "version": "1.0.0",
+  "documentationURL": "https://github.com/andy-todd-dev/devcontainer-features/tree/main/src/xcross",
+  "description": "Installs xcross (https://xcross.sh), for building, running and debugging Flutter iOS apps from Linux, with LLVM from apt.llvm.org and pymobiledevice3. Optionally builds the Darwin SDK into the image from an Xcode .xip.",
+  "options": {
+    "version": {
+      "type": "string",
+      "proposals": [
+        "latest"
+      ],
+      "default": "latest",
+      "description": "Select or enter an xcross release, e.g. 2.2.0."
+    },
+    "llvmVersion": {
+      "type": "string",
+      "proposals": [
+        "latest"
+      ],
+      "default": "latest",
+      "description": "LLVM major version from apt.llvm.org, 20 or newer. latest is apt.llvm.org's current stable release."
+    },
+    "pymobiledevice3Version": {
+      "type": "string",
+      "proposals": [
+        "latest",
+        "none"
+      ],
+      "default": "latest",
+      "description": "pymobiledevice3 version to install with pipx, e.g. 11.69.0. none skips it, for when you provide your own on PATH."
+    },
+    "xcodeXipUrl": {
+      "type": "string",
+      "default": "",
+      "description": "URL of an Xcode .xip, reachable while the image builds, to build the Darwin SDK into the image from. Needs a Swift toolchain on PATH, e.g. from the swift feature. Empty: install the SDK by hand with xcross sdk install."
+    },
+    "xcodeXipSha256": {
+      "type": "string",
+      "default": "",
+      "description": "Expected SHA-256 of the .xip at xcodeXipUrl. Empty: uses <xcodeXipUrl>.sha256 if the server has one, otherwise the download isn't verified."
+    }
+  },
+  "containerEnv": {
+    "PATH": "/usr/local/xcross/llvm/bin:/usr/local/xcross/bin:${PATH}"
+  },
+  "postCreateCommand": "/usr/local/xcross/share/link-sdk.sh",
+  "installsAfter": [
+    "ghcr.io/andy-todd-dev/devcontainer-features/swift",
+    "ghcr.io/andy-todd-dev/devcontainer-features/flutter",
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "pinned_versions_ubuntu": {
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+    "features": {
+      "xcross": {
+        "version": "2.1.3",
+        "llvmVersion": "21",
+        "pymobiledevice3Version": "none"
+      }
+    }
+  }
+}
