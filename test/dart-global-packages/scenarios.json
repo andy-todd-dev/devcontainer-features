@@ -1,0 +1,34 @@
+{
+  "activate_on_create": {
+    "image": "mcr.microsoft.com/devcontainers/base:debian",
+    "features": {
+      "dart": {},
+      "dart-global-packages": {
+        "packages": "markdown:7.3.0, coverage"
+      }
+    }
+  },
+  "activate_at_build": {
+    "build": {
+      "dockerfile": "Dockerfile"
+    },
+    "features": {
+      "dart": {},
+      "dart-global-packages": {
+        "packages": "markdown:7.3.0,coverage"
+      }
+    }
+  },
+  "pub_cache_in_devcontainer_json": {
+    "image": "mcr.microsoft.com/devcontainers/base:debian",
+    "containerEnv": {
+      "PUB_CACHE": "/home/vscode/custom-pub-cache"
+    },
+    "features": {
+      "dart": {},
+      "dart-global-packages": {
+        "packages": "markdown:7.3.0"
+      }
+    }
+  }
+}

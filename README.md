@@ -23,3 +23,7 @@ Installs the Google Cloud CLI (`gcloud`, `gsutil` and `bq`) from Google's apt re
 ### [`swift`](src/swift/README.md)
 
 Installs a signature-verified swift.org Swift toolchain with a configurable version, with the Swift VS Code extension pre-configured.
+
+### [`dart-global-packages`](src/dart-global-packages/README.md)
+
+Activates a configurable list of Dart packages with `dart pub global activate` (into `$PUB_CACHE` or `~/.pub-cache`) and puts their executables on `PATH`. Works with the `dart` or `flutter` feature.
