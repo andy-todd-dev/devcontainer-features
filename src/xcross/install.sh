@@ -88,6 +88,11 @@ curl -fsSL -o "${TMP_DIR}/SHA256SUMS.txt" "${RELEASES_URL}/download/${TAG}/SHA25
 # The archive holds bin/ (xcross, xcrun) and lib/, which xcross finds as ../lib from its binary.
 mkdir -p "${INSTALL_DIR}"
 tar -xzf "${TMP_DIR}/${ARCHIVE}" -C "${INSTALL_DIR}"
+# Linked into /usr/local/bin, which is on sudo's secure_path: `sudo xcross tunnel` needs root, and
+# sudo ignores the container's PATH. xcross resolves the links to find its ../lib.
+for TOOL in "${INSTALL_DIR}"/bin/*; do
+    ln -sf "${TOOL}" "/usr/local/bin/$(basename "${TOOL}")"
+done
 
 # --- LLVM -------------------------------------------------------------------------------------
 
@@ -156,7 +161,7 @@ if [ -n "${XCODE_XIP_URL}" ]; then
     fi
     mkdir -p "${TMP_DIR}/config"
     XDG_CONFIG_HOME="${TMP_DIR}/config" XCROSS_NO_UPDATE_CHECK=1 \
-        PATH="${LLVM_LINK}/bin:${INSTALL_DIR}/bin:${PATH}" \
+        PATH="${LLVM_LINK}/bin:${PATH}" \
         xcross sdk install "${TMP_DIR}/Xcode.xip"
     rm -f "${TMP_DIR}/Xcode.xip"
     rm -rf "${SDK_DIR}"

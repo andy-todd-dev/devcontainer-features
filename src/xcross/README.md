@@ -50,4 +50,6 @@ The SDK only works with the Swift toolchain it was built for. Because it's built
 
 ## PATH
 
-`/usr/local/xcross/bin` (`xcross` and `xcrun`) and `/usr/local/xcross/llvm/bin` are added to the **start** of `PATH`, so the `clang` that xcross needs is the one found first, for everything in the container. The Swift toolchain's own `clang`, from the `swift` feature, is at the end of `PATH` and doesn't take over.
+`xcross` and `xcrun` are linked into `/usr/local/bin`, so they're also found under `sudo`, which `xcross tunnel` needs: `sudo` ignores the container's `PATH`.
+
+`/usr/local/xcross/llvm/bin` is added to the **start** of `PATH`, so the `clang` that xcross needs is the one found first, for everything in the container. The Swift toolchain's own `clang`, from the `swift` feature, is at the end of `PATH` and doesn't take over.

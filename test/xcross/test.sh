@@ -23,6 +23,11 @@ source dev-container-features-test-lib
 check "xcross on PATH" which xcross
 check "xcross runs" xcross --help
 check "xcrun on PATH" which xcrun
+check "xcross in /usr/local/bin" test "$(command -v xcross)" = /usr/local/bin/xcross
+# sudo replaces PATH with secure_path; xcross tunnel runs under sudo.
+if command -v sudo > /dev/null && [ "$(id -u)" != 0 ]; then
+    check "xcross runs under sudo" sudo -n xcross --help
+fi
 check "clang is LLVM 20+" bash -c 'v=$(clang --version | sed -n "1s/.*version \([0-9][0-9]*\).*/\1/p"); [ "$v" -ge 20 ]'
 check "clang from xcross LLVM" bash -c 'which clang | grep -q "^/usr/local/xcross/llvm/bin/"'
 check "ld64.lld on PATH" ld64.lld --version

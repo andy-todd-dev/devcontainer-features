@@ -1,7 +1,7 @@
 {
   "name": "xcross",
   "id": "xcross",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "documentationURL": "https://github.com/andy-todd-dev/devcontainer-features/tree/main/src/xcross",
   "description": "Installs xcross (https://xcross.sh), for building, running and debugging Flutter iOS apps from Linux, with LLVM from apt.llvm.org and pymobiledevice3. Optionally builds the Darwin SDK into the image from an Xcode .xip.",
   "options": {
@@ -42,7 +42,7 @@
     }
   },
   "containerEnv": {
-    "PATH": "/usr/local/xcross/llvm/bin:/usr/local/xcross/bin:${PATH}"
+    "PATH": "/usr/local/xcross/llvm/bin:${PATH}"
   },
   "postCreateCommand": "/usr/local/xcross/share/link-sdk.sh",
   "installsAfter": [
