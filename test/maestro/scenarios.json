@@ -1,0 +1,14 @@
+{
+  "pinned_with_java_feature": {
+    "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+    "features": {
+      "ghcr.io/devcontainers/features/java:1": {
+        "version": "17",
+        "jdkDistro": "tem"
+      },
+      "maestro": {
+        "version": "2.12.1"
+      }
+    }
+  }
+}

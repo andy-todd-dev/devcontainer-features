@@ -31,3 +31,7 @@ Activates a configurable list of Dart packages with `dart pub global activate` (
 ### [`xcross`](src/xcross/README.md)
 
 Installs xcross for building and debugging Flutter iOS apps from Linux, with LLVM from apt.llvm.org and pymobiledevice3, with configurable versions and an optional Darwin SDK built from an Xcode `.xip`.
+
+### [`maestro`](src/maestro/README.md)
+
+Installs the Maestro CLI for end-to-end mobile app tests, with a configurable version. Relies on Java 17+ from the `java` feature or elsewhere.

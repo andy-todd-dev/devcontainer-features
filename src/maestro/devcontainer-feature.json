@@ -1,0 +1,25 @@
+{
+  "name": "Maestro",
+  "id": "maestro",
+  "version": "1.0.0",
+  "documentationURL": "https://github.com/andy-todd-dev/devcontainer-features/tree/main/src/maestro",
+  "description": "Installs the Maestro CLI (https://maestro.dev) for end-to-end tests of mobile apps on a connected device or emulator. Needs Java 17 or newer, e.g. from the java feature, which it installs after.",
+  "options": {
+    "version": {
+      "type": "string",
+      "proposals": [
+        "latest"
+      ],
+      "default": "latest",
+      "description": "Select or enter a Maestro CLI release, e.g. 2.13.0."
+    }
+  },
+  "containerEnv": {
+    "PATH": "/usr/local/maestro/bin:${PATH}"
+  },
+  "installsAfter": [
+    "ghcr.io/devcontainers/features/java",
+    "ghcr.io/andy-todd-dev/devcontainer-features/android-sdk",
+    "ghcr.io/devcontainers/features/common-utils"
+  ]
+}
